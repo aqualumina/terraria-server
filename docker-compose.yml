@@ -1,0 +1,35 @@
+services:
+  tshock:
+    image: ghcr.io/pryaxis/tshock:stable
+    container_name: tshock-server
+    restart: unless-stopped
+    networks:
+      terraria-net:
+        ipv4_address: 172.20.0.10
+    volumes:
+      - ./tshock-data:/worlds
+      - ./tshock-data/tshock:/tshock
+    stdin_open: true
+    tty: true
+
+  playit:
+    image: ghcr.io/playit-cloud/playit-agent:${PLAYIT_TAG:-latest}
+    container_name: playit-tunnel
+    restart: unless-stopped
+    env_file: .env
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    networks:
+      - terraria-net
+    volumes:
+      - ./playit-data:/etc/playit
+    depends_on:
+      - tshock
+
+networks:
+  terraria-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
